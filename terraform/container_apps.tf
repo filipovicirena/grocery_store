@@ -17,7 +17,11 @@ resource "azurerm_container_app" "main" {
   container_app_environment_id = azurerm_container_app_environment.main.id
   resource_group_name          = azurerm_resource_group.main.name
   revision_mode                = "Single"
+  workload_profile_name        = "Consumption"
 
+  identity {
+    type = "SystemAssigned"
+  }
   template {
     min_replicas = 0
     max_replicas = 1
@@ -41,13 +45,15 @@ resource "azurerm_container_app" "main" {
   }
 
   secret {
-    name  = "mongodb-uri"
-    value = var.mongodb_uri
+    name                = "mongodb-uri"
+    key_vault_secret_id = azurerm_key_vault_secret.mongodb_uri.versionless_id
+    identity            = "System"
   }
 
   secret {
-    name  = "jwt-secret"
-    value = var.jwt_secret
+    name                = "jwt-secret"
+    key_vault_secret_id = azurerm_key_vault_secret.jwt_secret.versionless_id
+    identity            = "System"
   }
 
   ingress {
